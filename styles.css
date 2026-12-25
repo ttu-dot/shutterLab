@@ -48,7 +48,8 @@ nav [aria-pressed=true],.action,#update{color:#251b0f;background:var(--gold);fon
 .values small{font-size:.62em;font-weight:500;letter-spacing:0;line-height:1}
 .effect{min-height:48px;padding:8px 0;margin:0 15px;justify-content:center;color:#dedbd6;font-size:14px;border-top:1px solid #43403b}
 .effect b{white-space:nowrap}
-.effect span{border-left:1px solid #5c5953;margin-left:11px;padding-left:11px}
+.effect span{border-left:1px solid #5c5953;margin-left:11px;padding-left:11px;color:#cccac6}
+.effect strong{color:#faf8f4;font-weight:600;white-space:nowrap}
 .effect.warn b,#detail .warn,#error{color:var(--red)}
 .frame,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 label{display:block;min-width:0;color:#cbcac7;font-size:14px;line-height:20px}

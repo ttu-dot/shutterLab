@@ -1,8 +1,8 @@
 import {
   rates, shutters, speeds, targets, number, exposure, forward, reverse,
   band, angle, seconds, restore, calculate
-} from './calculator.mjs?v=2';
-import './offline.js?v=2';
+} from './calculator.mjs?v=3';
+import './offline.js?v=3';
 
 const $ = selector => document.querySelector(selector);
 const key = 'shutter-lab.v1';
@@ -62,7 +62,7 @@ function render(){
         <div><span>拍摄快门角度</span><strong class="${size(angle(r.A))}">${esc(angle(r.A))}</strong></div>
       </div>
       <div class="effect ${r.over?'warn':''}" aria-live="polite">
-        <b>成片 ${esc(angle(r.B))}</b><span>${r.effect}</span>
+        <b>成片 ${esc(angle(r.B))}</b><span><strong>${esc(r.intent)}</strong> · ${esc(r.scene)}</span>
       </div>
     </section>
     <section class="panel frame">${rate('fs','拍摄帧率')}${rate('fo','成片帧率')}</section>
@@ -253,7 +253,7 @@ $('#copy').onclick=async()=>{
   const r=calculate(state);
   const text=`${state.fs}p 拍摄 → ${state.fo}p 成片 · ${state.k}×
 快门 ${seconds(r.t)} · 拍摄 ${angle(r.A)}
-成片 ${angle(r.B)} · ${r.effect}`;
+成片 ${angle(r.B)} · ${r.intent} · ${r.scene}`;
   try{
     await navigator.clipboard.writeText(text);
     $('#toast').textContent='已复制';

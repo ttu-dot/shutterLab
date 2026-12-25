@@ -77,10 +77,22 @@ export function restore(data={}){
   return s;
 }
 
+const shootingGuides = [
+  {intent:'极致定格',scene:'水花、爆破'},
+  {intent:'凝固运动',scene:'体育、动作戏'},
+  {intent:'清晰动感',scene:'运动、跟拍'},
+  {intent:'日常自然',scene:'人像、街拍'},
+  {intent:'柔和流动',scene:'溪流、舞蹈'},
+  {intent:'强化拖影',scene:'夜间车流'},
+  {intent:'超长拖影',scene:'运动可能不连贯'}
+];
+
 export function calculate(s){
   const k=Number(s.k), fo=rates[s.fo];
   const t=s.input==='manual'?exposure(s.t):reverse(fo,k,Number(s.b));
   const result=forward(rates[s.fs],fo,t,k);
   const index=band(result.B);
-  return {...result,t,effect:descriptions[index],over:index===6};
+  // Distinguish 45° from the rest of the low-blur band without changing the quick reference.
+  const guide = shootingGuides[above(result.B,45) ? index : 0];
+  return {...result,t,effect:descriptions[index],over:index===6,...guide};
 }
