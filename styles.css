@@ -22,17 +22,15 @@ button,select{cursor:pointer;touch-action:manipulation}
 button:active{filter:brightness(1.25)}
 :focus-visible{outline:2px solid #ffd790;outline-offset:-2px}
 svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-header,nav,.values,.title,.effect,.edit,.actions,.legend{display:flex;align-items:center}
+header,.values,.title,.effect,.edit,.actions{display:flex;align-items:center}
 header{height:51px;margin-bottom:8px}
 header img{border-radius:9px}
 h1{margin:0 auto 0 9px;font-size:23px;letter-spacing:-1px}
 header button{display:grid;place-items:center;width:44px;color:#bdbfc4}
 header svg{width:19px;height:19px}
-nav{border:1px solid #34363a;background:#1b1c20;border-radius:13px;padding:4px;margin-bottom:14px}
-nav button{flex:1;color:#c4c5c9;min-height:38px;font-size:15px}
-nav [aria-pressed=true],.action,#update{color:#251b0f;background:var(--gold);font-weight:700}
 .panel,#result,dialog{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.panel,#result{margin-bottom:10px}
+#content{display:flex;flex-direction:column;gap:10px}
+.action,#update{color:#251b0f;background:var(--gold);font-weight:700}
 #result{padding:0;border-color:#514334;background:linear-gradient(113deg,#2c2821,#222224 84%)}
 .values{min-height:100px;padding:12px 0}
 .values>*{flex:1;min-width:0;text-align:center}
@@ -50,7 +48,7 @@ nav [aria-pressed=true],.action,#update{color:#251b0f;background:var(--gold);fon
 .effect b{white-space:nowrap}
 .effect span{border-left:1px solid #5c5953;margin-left:11px;padding-left:11px;color:#cccac6}
 .effect strong{color:#faf8f4;font-weight:600;white-space:nowrap}
-.effect.warn b,#detail .warn,#error{color:var(--red)}
+.effect.warn b,#error{color:var(--red)}
 .frame,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 label{display:block;min-width:0;color:#cbcac7;font-size:14px;line-height:20px}
 select,input{
@@ -71,31 +69,8 @@ h2{font-size:15px;line-height:22px}
 .grid button,#cancel{border:1px solid #393b40;background:#151619}
 .grid [aria-pressed=true]{background:#3b3022;color:var(--gold);border-color:#e7b365;font-weight:700}
 
-/* The legend stays outside the horizontally scrollable table. */
-.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:9px 12px;margin-bottom:0}
-.trio label{font-size:13px;line-height:18px}
-.trio select{padding-left:8px;background-position:right 6px center;font-size:16px;margin-top:4px}
-.legend{min-height:44px;gap:5px;font-size:clamp(10px,3.06vw,13px);white-space:nowrap}
-.legend span{flex:auto;text-align:center;line-height:26px;border-radius:6px}
-.blue{background:#233a50;color:#b3dafa}
-.green{background:#203e36;color:#9fe2c0}
-.brown{background:#493322;color:#ffd09a}
-.neutral{background:#202328}
-.scroll{overflow:auto;border:1px solid #37393e;border-radius:13px;scroll-padding-inline-start:80px}
-table{width:100%;border-spacing:2px;font-variant-numeric:tabular-nums}
-th,td{padding:0;white-space:nowrap;text-align:center;font-size:14px;font-weight:400}
-th{height:38px;background:#24262b;color:#e5e5e8;min-width:68px}
-thead th{height:36px;font-size:13px;font-weight:700;color:#cecfd3}
-th:first-child{position:sticky;left:0;z-index:1;min-width:74px;box-shadow:2px 0 var(--bg)}
-td button{display:block;width:100%;min-width:68px;min-height:38px;border:2px solid transparent;border-radius:0;padding:0 2px}
-td [aria-pressed=true]{border-color:var(--gold)}
-.hint,#detail p,footer{color:var(--sub);font-size:13px}
-.hint,#detail .hint{text-align:center;padding:7px 0;font-size:12px}
-#detail .panel{margin-top:10px}
-#detail .panel p{margin-top:5px}
-#detail .hint{padding:6px 0 0;line-height:16px}
-#useCell,#update{margin-top:10px;width:100%}
-footer{text-align:center}
+#update{margin-top:10px;width:100%}
+footer{color:var(--sub);font-size:13px;text-align:center}
 #offline.ready{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 dialog{width:min(348px,calc(100% - 32px));color:inherit;padding:20px}
 dialog::backdrop{background:#000a}
@@ -107,9 +82,18 @@ dialog label,.actions{margin-top:16px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(24px,env(safe-area-inset-bottom));background:#eee;color:#202124;border-radius:20px;padding:8px 20px;font-size:14px}
 @media(max-width:374px){
   main{padding-inline:9px}
-  .trio{gap:4px;padding-inline:7px}
-  .trio select{padding-left:4px;padding-right:17px;background-position:right 2px center}
-  .legend,.speed{gap:4px}
+  .speed{gap:4px}
   .effect{margin:0 8px;font-size:13px}
   .speed .edit{gap:2px;font-size:12px}
+}
+
+@media(max-width:660px) and (orientation:portrait){
+  main{
+    display:flex;flex-direction:column;
+    min-height:100vh;min-height:100dvh;
+  }
+  header{margin-bottom:12px}
+  #content{flex:1;justify-content:space-between}
+  .values{min-height:clamp(100px,13.6dvh,126px)}
+  .frame select,.grid button{min-height:clamp(44px,6.1dvh,56px)}
 }

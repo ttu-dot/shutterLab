@@ -25,7 +25,7 @@ test('采样提示相互独立',()=>{
  assert.match(notes(30,30,.25,2),/按独立曝光模型估算.*超过理想/);assert.match(notes(30,30,1/60,2.5),/非整数/);
  assert.doesNotMatch(notes(60,30,1/120,.5),/不足|非整数/);
 });
-test('两种表的帧间隔边界',()=>{
+test('拍摄帧间隔边界',()=>{
  for(const fs of [30,60]){
  const r=forward(fs,30,1/40,10);assert.equal(r.B,27);assert.equal(r.A,fs*9);
  assert.equal(forward(fs,30,reverse(30,2,180),2).slow,fs===60);
@@ -43,17 +43,20 @@ test('时长三个方向及零',()=>{
  assert.equal(duration('speed',600,0,null),null);assert.equal(duration('output',0,null,10),0);
 });
 test('逐字段恢复',()=>{
- assert.deepEqual(restore(null),defaults);assert.deepEqual(restore({mode:'?',fs:'toString',t:'0',k:'0',qfo:'60',sm:'42'}),{...defaults,qfo:'60',sm:'42'});
+ assert.deepEqual(restore(null),defaults);assert.deepEqual(restore({mode:'?',fs:'toString',t:'0',k:'0',fo:'60',sm:'42'}),{...defaults,fo:'60',sm:'42'});
 });
 
-test('旧成片页恢复为锁定快门，速查保留锁定状态',()=>{
+test('旧成片页和速查设置恢复到同一个计算器',()=>{
  const s=restore({mode:'成片快门',t:'1/4',k:'5'});
- assert.equal(s.mode,'拍摄快门');
  assert.equal(s.input,'manual');
  assert.equal(calculate(s).B,540);
  assert.equal(calculate(s).over,true);
  assert.equal(calculate({...s,k:'7.5'}).over,false);
- assert.equal(calculate(restore({...s,mode:'速查',k:'10'})).B,270);
+ const fromQuickReference=restore({...s,mode:'速查',qfs:'120',qfo:'60',k:'10'});
+ assert.equal(fromQuickReference.fs,s.fs);
+ assert.equal(fromQuickReference.fo,s.fo);
+ assert.equal(fromQuickReference.input,'manual');
+ assert.equal(calculate(fromQuickReference).B,270);
  assert.equal(calculate({...s,input:'target'}).B,180);
 });
 test('非整数帧率下的简洁快门显示与边界',()=>{

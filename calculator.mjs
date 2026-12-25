@@ -62,13 +62,13 @@ export function clock(t){
   const ms=Math.round(t*1000),s= Math.floor(ms/1000);
   return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')+(ms%1000?'.'+String(ms%1000).padStart(3,'0').replace(/0+$/,''):'');
 }
-export const defaults={mode:'拍摄快门',input:'target',fs:'30',fo:'30',t:'1/60',k:'10',b:'180',qfs:'30',qfo:'30',table:'角度表',dm:'output',sh:'0',sm:'10',ss:'0',oh:'0',om:'1',os:'0',dk:'10',theme:'dark'};
+export const defaults={input:'target',fs:'30',fo:'30',t:'1/60',k:'10',b:'180',dm:'output',sh:'0',sm:'10',ss:'0',oh:'0',om:'1',os:'0',dk:'10',theme:'dark'};
 export function restore(data={}){
   const s={...defaults};
   for(const key of Object.keys(s)){
     const v=data?.[key];
     if(typeof v!=='string') continue;
-    const lists={mode:['拍摄快门','速查'],input:['target','manual'],fs:Object.keys(rates),fo:Object.keys(rates),qfs:['30','60'],qfo:Object.keys(rates),table:['角度表','快门表'],dm:['output','source','speed'],theme:['dark']};
+    const lists={input:['target','manual'],fs:Object.keys(rates),fo:Object.keys(rates),dm:['output','source','speed'],theme:['dark']};
     const valid=lists[key]?lists[key].includes(v):key==='t'?exposure(v)!==null:['k','dk'].includes(key)?number(v,.01,10000)!==null:key==='b'?number(v,.01,360)!==null:number(v,0,Number.MAX_SAFE_INTEGER)!==null;
     if(valid)s[key]=v;
   }
@@ -92,7 +92,7 @@ export function calculate(s){
   const t=s.input==='manual'?exposure(s.t):reverse(fo,k,Number(s.b));
   const result=forward(rates[s.fs],fo,t,k);
   const index=band(result.B);
-  // Distinguish 45° from the rest of the low-blur band without changing the quick reference.
+  // Give 45° and below stronger wording than the rest of the low-blur band.
   const guide = shootingGuides[above(result.B,45) ? index : 0];
   return {...result,t,effect:descriptions[index],over:index===6,...guide};
 }

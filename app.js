@@ -1,21 +1,18 @@
 import {
-  rates, shutters, speeds, targets, number, exposure, forward, reverse,
-  band, angle, seconds, restore, calculate
-} from './calculator.mjs?v=3';
-import './offline.js?v=3';
+  rates, shutters, speeds, targets, number, exposure,
+  angle, seconds, restore, calculate
+} from './calculator.mjs?v=4';
+import './offline.js?v=4';
 
 const $ = selector => document.querySelector(selector);
 const key = 'shutter-lab.v1';
-let state = restore(), selected = null;
+let state = restore();
 const storageNotice=()=>$('#storage').textContent='当前环境无法保存参数';
 try{state=restore(JSON.parse(localStorage.getItem(key)))}catch{storageNotice()}
 function save(){try{localStorage.setItem(key,JSON.stringify(restore(state)))}catch{storageNotice()}}
 const rateKeys=Object.keys(rates).sort((a,b)=>rates[a]-rates[b]);
 const common=['30','60','24','25'];
 const opt=(v,label,current)=>'<option value="'+v+'" '+(String(v)===current?'selected':'')+'>'+label+'</option>';
-function select(id,label,choices,format=String){
-  return '<label>'+label+'<select id="'+id+'">'+choices.map(v=>opt(v,format(v),state[id])).join('')+'</select></label>';
-}
 function rate(id,label){
   const group=(name,items)=>'<optgroup label="'+name+'">'+items.map(v=>opt(v,v+'p',state[id])).join('')+'</optgroup>';
   return '<label>'+label+'<select id="'+id+'">'+group('常用',common)+group('更多帧率',rateKeys.filter(v=>!common.includes(v)))+'</select></label>';
@@ -42,13 +39,6 @@ function presets(id, title, choices, unit){
 }
 
 function render(){
-  const quick = state.mode === '速查';
-  $('#copy').hidden = quick;
-  for(const tab of document.querySelectorAll('[data-mode]')){
-    tab.setAttribute('aria-pressed', String(tab.dataset.mode===state.mode));
-  }
-  if(quick) return renderTable();
-
   const r = calculate(state), fixed = state.input==='manual';
   const speed = seconds(r.t).slice(0,-2);
   const size = value => value.length>9 ? 'small' : value.length>6 ? 'medium' : '';
@@ -137,116 +127,23 @@ editor.querySelector('form').onsubmit=e=>{
   setValue(id,id==='t'?raw:String(value),`[data-edit="${id}"]`);
 };
 
-const qTimes=['1/500','1/250','1/120','1/60','1/40','1/30','1/15','1/8','1/4','1/2','1'];
-const qSpeeds=[1,2,5,10,20,40,80],qTargets=[90,180,270,360];
-function cellData(row,col){
-  const direct=state.table==='角度表',fs=rates[state.qfs],fo=rates[state.qfo],k=direct?qSpeeds[col]:qSpeeds[row+1],b=qTargets[col];
-  const t=direct?exposure(qTimes[row]):reverse(fo,k,b);
-  return {r:forward(fs,fo,t,k),t,k,b};
-}
-
-function renderTable(){
-  const left=$('.scroll')?.scrollLeft || 0;
-  const direct=state.table==='角度表';
-  const cols=direct?qSpeeds:qTargets, rows=direct?qTimes:qSpeeds.slice(1);
-  const legend=direct?`<div class="legend">
-      <span class="blue">≤90° 少拖影</span>
-      <span class="green">&gt;90° 且 &lt;150° 适度模糊</span>
-      <span class="brown">≥150° 自然至强拖影</span>
-    </div>`:'<p class="hint">* 慢门超过拍摄帧间隔，需机身支持</p>';
-  function cell(row,col){
-    const {r,t}=cellData(row,col), i=band(r.B);
-    const picked=selected?.row===row && selected?.col===col;
-    const color=i<2?'blue':i===2?'green':'brown';
-    const value=direct?angle(r.B):seconds(t)+(r.slow?' *':'');
-    return `<td><button class="${direct?color:'neutral'}" data-row="${row}" data-col="${col}" aria-pressed="${picked}">${esc(value)}</button></td>`;
-  }
-  $('#content').innerHTML=`
-    <section class="panel frame trio">
-      ${select('qfs','拍摄帧率',['30','60'],v=>v+'p')}
-      ${rate('qfo','成片帧率')}
-      ${select('table','表格类型',['角度表','快门表'])}
-    </section>
-    ${legend}
-    <div class="scroll">
-      <table aria-label="${state.table}">
-        <thead><tr><th scope="col">${direct?'实拍快门':'倍率'}</th>
-          ${cols.map(v=>`<th scope="col">${v}${direct?'×':'°'}</th>`).join('')}
-        </tr></thead>
-        <tbody>${rows.map((v,row)=>`<tr>
-          <th scope="row">${v}${direct?' s':'×'}</th>
-          ${cols.map((_,col)=>cell(row,col)).join('')}
-        </tr>`).join('')}</tbody>
-      </table>
-    </div>
-    <div id="detail"></div>`;
-  if(direct) $('.scroll').scrollLeft=left;
-  detail();
-}
-
-function detail(){
-  if(!selected){
-    const scroll=$('.scroll');
-    $('#detail').innerHTML=scroll.scrollWidth>scroll.clientWidth
-      ?`<p class="hint">↔　左右滑动查看更多${state.table==='角度表'?'倍率':'角度'}</p>`:'';
-    return;
-  }
-  const {r,t,k}=cellData(selected.row,selected.col);
-  $('#detail').innerHTML=`<section class="panel">
-    <h2>${state.qfs}p 拍摄 → ${state.qfo}p 成片 · ${k}×</h2>
-    <p>快门 ${esc(seconds(t))} · 拍摄 ${esc(angle(r.A))} · <b class="${band(r.B)===6?'warn':''}">成片 ${esc(angle(r.B))}</b></p>
-    ${r.slow?'<p>慢门需机身支持</p>':''}
-    <button class="action" id="useCell">带入拍摄快门</button>
-  </section>`;
-}
-
-function show(mode){
-  state.mode=mode;
-  commit();
-  window.scrollTo(0,0);
-}
-function transfer(){
-  const {row,col}=selected;
-  const {k,b}=cellData(row,col);
-  Object.assign(state,{fs:state.qfs,fo:state.qfo,k:String(k)});
-  if(state.table==='角度表'){
-    state.input='manual';
-    state.t=qTimes[row];
-  }else{
-    state.input='target';
-    state.b=String(b);
-  }
-  show('拍摄快门');
-}
-
 $('#content').addEventListener('change',e=>{
   const {id,value}=e.target;
   if(e.target.tagName!=='SELECT') return;
-  if(id==='table') selected=null;
   setValue(id,value,'#'+id);
 });
 document.addEventListener('click',e=>{
   const el=e.target.closest('button');
   if(!el) return;
-  const {mode,edit:field,field:id,value,row,col}=el.dataset;
-  if(mode) return show(mode);
+  const {edit:field,field:id,value}=el.dataset;
   if(field) return edit(field);
   if(id) return setValue(id,value,`[data-field="${id}"][data-value="${value}"]`);
-  if(row!==undefined){
-    selected={row:Number(row),col:Number(col)};
-    for(const button of document.querySelectorAll('[data-row]')){
-      button.setAttribute('aria-pressed',String(button===el));
-    }
-    detail();
-    $('#detail').scrollIntoView({block:'nearest'});
-  }
-  if(el.id==='useCell') transfer();
 });
 $('#reset').onclick=()=>{
   if(!confirm('恢复默认参数？')) return;
-  selected=null;
   state=restore();
-  show(state.mode);
+  commit();
+  window.scrollTo(0,0);
 };
 let timer;
 $('#copy').onclick=async()=>{

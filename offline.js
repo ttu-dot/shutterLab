@@ -1,5 +1,5 @@
 const status=document.querySelector('#offline'),update=document.querySelector('#update');
-const version='3';
+const version='4';
 async function init(){
   if(!('serviceWorker' in navigator)){status.textContent='当前浏览器不支持离线缓存';return}
   const sw=navigator.serviceWorker;

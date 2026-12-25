@@ -15,13 +15,13 @@ with sync_playwright() as pw:
  p.goto(url);expect(p.locator('#offline')).to_have_text('离线可用')
  shutter=p.locator('#shutter strong')
  expect(shutter).to_have_text('1/6 s')
- def mode(m):p.locator(f'[data-mode="{m}"]').click()
  def overflow(): assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
  def field(name,value):p.locator(f'[data-field="{name}"][data-value="{value}"]').click()
  def edit(name,value):
   p.locator(f'[data-edit="{name}"]').click()
   p.locator('#input').fill(value);p.locator('#apply').click()
- expect(p.locator('nav button')).to_have_count(2)
+ expect(p.locator('nav, table, [data-mode]')).to_have_count(0)
+ assert p.locator('main').bounding_box()['height']==852
  field('k',1)
  guides=[
   (45,'极致定格','水花、爆破'),(90,'凝固运动','体育、动作戏'),
@@ -50,38 +50,14 @@ with sync_playwright() as pw:
  edit('b','135.5');expect(p.locator('.effect b')).to_have_text('成片 135.5°')
  for width,height in [(320,700),(375,812),(390,844),(393,852),(430,932),(852,393),(1280,800)]:
   p.set_viewport_size({'width':width,'height':height})
-  for m in ['拍摄快门','速查']:
-   mode(m);overflow()
+  overflow()
+  assert p.locator('#content select').count()==2
   assert len(set(p.locator('#content select').evaluate_all('els=>els.map(e=>e.getBoundingClientRect().top)')))==1
-  assert p.locator('.legend').evaluate('e=>e.scrollWidth<=e.clientWidth && new Set([...e.children].map(c=>c.offsetTop)).size===1')
- print('PASS 7 viewport sizes, one-line legend, manual lock, custom values, persistence and validation',flush=True)
+ print('PASS 7 viewport sizes, single-page layout, manual lock, custom values, persistence and validation',flush=True)
  p.set_viewport_size({'width':393,'height':852})
- boundary=p.locator('[data-row="2"][data-col="0"]')
- expect(boundary).to_have_text('90°')
- assert 'blue' in boundary.get_attribute('class')
- p.locator('#qfo').select_option('25')
- boundary=p.locator('[data-row="3"][data-col="0"]')
- expect(boundary).to_have_text('150°')
- assert 'brown' in boundary.get_attribute('class')
- style=lambda el:el.evaluate("e=>['backgroundColor','color','fontWeight','borderTopColor'].map(k=>getComputedStyle(e)[k])")
- before=style(boundary);boundary.click();after=style(boundary)
- assert before[:3]==after[:3] and before[3]!=after[3]
- p.locator('#qfo').select_option('30')
- expect(p.locator('[data-row="10"][data-col="0"]')).to_contain_text('10800°')
- legend_x=p.locator('.legend').bounding_box()['x']
- p.locator('.scroll').evaluate('e=>e.scrollLeft=110')
- assert p.locator('.legend').bounding_box()['x']==legend_x
- cell=p.locator('[data-row="4"][data-col="3"]');expect(cell).to_have_text('27°');cell.click()
- p.locator('.scroll').evaluate('e=>e.scrollLeft=110');left=p.locator('.scroll').evaluate('e=>e.scrollLeft')
- p.locator('#qfs').select_option('60');assert p.locator('.scroll').evaluate('e=>e.scrollLeft')==left
- expect(cell).to_have_text('27°');expect(p.locator('#detail')).to_contain_text('540°');expect(p.locator('#detail')).to_contain_text('需机身')
- p.locator('#useCell').click();expect(shutter).to_have_text('1/40 s');expect(p.locator('#fs')).to_have_value('60')
- mode('速查');p.locator('#table').select_option('快门表');cell=p.locator('[data-row="0"][data-col="1"]');expect(cell).to_have_text('1/30 s *');cell.click();p.locator('#qfs').select_option('30');expect(cell).to_have_text('1/30 s')
- p.locator('#useCell').click();expect(p.locator('#shutter strong')).to_have_text('1/30 s')
  ctx.set_offline(True);p.reload();expect(p.locator('#offline')).to_have_text('离线可用');p.close();p=ctx.new_page();p.goto(url)
- for m in ['速查','拍摄快门']:mode(m)
- edit('t','1/40');expect(p.locator('.effect b')).to_have_text('成片 135°');ctx.set_offline(False)
- print('PASS tables, both transfers, project-scope offline reload/reopen and calculation',flush=True)
+ edit('t','1/40');expect(p.locator('.effect b')).to_have_text('成片 27°');ctx.set_offline(False)
+ print('PASS project-scope offline reload/reopen and calculation',flush=True)
  p.evaluate("caches.open('unrelated-test')");other=ctx.new_page();other.goto(url)
  version=int(p.locator('script[type=module]').get_attribute('src').rsplit('=',1)[1])
  next_version=f'v={version+1}'
