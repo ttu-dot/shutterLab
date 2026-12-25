@@ -1,3 +1,48 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101114"><title>Shutter Lab</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png"><link rel="icon" href="./icons/icon-192.png"><link rel="stylesheet" href="./styles.css?v=1"></head>
-<body><main><header><img src="./icons/icon-192.png" width="46" height="46" alt=""><h1>Shutter Lab</h1></header><nav aria-label="模式"></nav><section id="content"></section><aside><details><summary>使用与安装</summary><p>使用均匀采样、近似匀速运动与普通取帧模型。观感随主体速度、画面放大倍率、机位运动和采样节奏变化。模型不含光流、帧混合、后期运动模糊及滚动快门。</p><p>在 iPhone Safari 中打开分享菜单，选择「添加到主屏幕」，如有「作为网页 App 打开」请保持开启。从主屏幕在线打开一次，确认离线可用。iOS 可能清理缓存，重新联网打开可恢复。</p><button id="reset">恢复默认参数</button></details><footer><span id="offline" role="status">正在检查离线缓存</span><span id="storage"></span><button hidden id="update">发现新版本，点击更新</button></footer></aside></main><script type="module" src="./app.js?v=1"></script></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <title>Shutter Lab</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css?v=2">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="./icons/icon-192.png" width="34" height="34" alt="">
+      <h1>Shutter Lab</h1>
+      <button id="copy" aria-label="复制参数与结果" title="复制参数与结果">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="9" width="13" height="12" rx="2"/><path d="M4 15Q3 15 3 13V5Q3 3 5 3H13Q15 3 15 5"/></svg>
+      </button>
+      <button id="reset" aria-label="恢复默认参数" title="恢复默认参数">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4V10H9 M3.5 10A8.8 8.8 0 1 1 5 17"/></svg>
+      </button>
+    </header>
+    <nav aria-label="模式">
+      <button data-mode="拍摄快门">拍摄快门</button>
+      <button data-mode="速查">速查</button>
+    </nav>
+    <section id="content"></section>
+    <footer>
+      <span id="offline" role="status"></span>
+      <span id="storage"></span>
+      <button hidden id="update">发现新版本，点击更新</button>
+    </footer>
+  </main>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form>
+      <h2 id="editTitle"></h2>
+      <label id="presets">常用快门<select id="preset"></select></label>
+      <label><span id="prompt"></span><input id="input" autocomplete="off" autocapitalize="off" maxlength="32" aria-describedby="error"></label>
+      <div id="error" role="alert"></div>
+      <div class="actions"><button type="button" id="cancel">取消</button><button class="action" id="apply">确定</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script type="module" src="./app.js?v=2"></script>
+</body>
+</html>

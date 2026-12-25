@@ -1,5 +1,5 @@
 const status=document.querySelector('#offline'),update=document.querySelector('#update');
-const version='1';
+const version='2';
 async function init(){
   if(!('serviceWorker' in navigator)){status.textContent='当前浏览器不支持离线缓存';return}
   const sw=navigator.serviceWorker;
@@ -8,7 +8,8 @@ async function init(){
     const channel=new MessageChannel();
     channel.port1.onmessage=({data})=>{
       channel.port1.close();
-      if(data.version!==version){status.textContent='此页面仍在使用旧版';update.hidden=false;update.onclick=()=>location.reload();return}
+      if(data.version!==version){status.classList.remove('ready');status.textContent='此页面仍在使用旧版';update.hidden=false;update.onclick=()=>location.reload();return}
+      status.classList.toggle('ready',data.complete);
       status.textContent=data.complete?'离线可用':'缓存不完整，请联网重开';
     };
     sw.controller.postMessage({type:'STATUS',version},[channel.port2]);
@@ -22,7 +23,7 @@ async function init(){
   }
   function watch(worker){
     if(!worker)return;
-    worker.addEventListener('statechange',()=>{if(worker.state==='installed')setTimeout(offer,0);if(worker.state==='redundant')status.textContent='缓存安装失败，请联网重试'});
+    worker.addEventListener('statechange',()=>{if(worker.state==='installed')setTimeout(offer,0);if(worker.state==='redundant'){status.classList.remove('ready');status.textContent='缓存安装失败，请联网重试'}});
   }
   offer();verify();watch(reg.installing);
   reg.addEventListener('updatefound',()=>watch(reg.installing));

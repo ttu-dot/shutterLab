@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {forward,reverse,nearest,band,seconds,exposure,duration,close,restore,defaults,angle,rates,clock} from '../calculator.mjs';
+import {calculate,forward,reverse,nearest,band,seconds,exposure,duration,close,restore,defaults,angle,rates,clock} from '../calculator.mjs';
 const rows=[
 [30,30,1/60,1,180,180],[60,30,1/120,1,180,90],[60,30,1/120,.5,180,180],
 [30,30,1/60,10,180,18],[60,30,1/60,10,360,18],[30,60,1/60,1,180,360],
@@ -44,4 +44,23 @@ test('时长三个方向及零',()=>{
 });
 test('逐字段恢复',()=>{
  assert.deepEqual(restore(null),defaults);assert.deepEqual(restore({mode:'?',fs:'toString',t:'0',k:'0',qfo:'60',sm:'42'}),{...defaults,qfo:'60',sm:'42'});
+});
+
+test('旧成片页恢复为锁定快门，速查保留锁定状态',()=>{
+ const s=restore({mode:'成片快门',t:'1/4',k:'5'});
+ assert.equal(s.mode,'拍摄快门');
+ assert.equal(s.input,'manual');
+ assert.equal(calculate(s).B,540);
+ assert.equal(calculate(s).over,true);
+ assert.equal(calculate({...s,k:'7.5'}).over,false);
+ assert.equal(calculate(restore({...s,mode:'速查',k:'10'})).B,270);
+ assert.equal(calculate({...s,input:'target'}).B,180);
+});
+test('非整数帧率下的简洁快门显示与边界',()=>{
+ const r=calculate(restore({fs:'29.97',fo:'29.97',b:'270'}));
+ assert.equal(seconds(r.t),'≈1/4 s');
+ assert.equal(angle(r.A),'2700°');
+ for(const fo of Object.keys(rates)){
+  assert.equal(calculate(restore({fo,b:'360',k:'0.25'})).over,false);
+ }
 });

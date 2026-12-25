@@ -38,8 +38,10 @@ export function nearest(t){
   }
   return pick;
 }
-export const bands=['锐利 / 跳跃','清晰 / 硬朗','适度模糊','自然运动模糊','柔和 / 流动','强拖影','超长理论曝光'];
-export const descriptions=['运动模糊很少，容易出现时间跳跃感','运动轮廓清楚，拖影较少','清晰度与运动模糊相对均衡','接近常用 180° 电影快门','拖影更明显，适合探索流水等效果','曝光接近整个理想采样间隔','不保证独立成片帧及连续运动效果'];
+export const descriptions=[
+  '画面锐利，运动有跳跃感','轮廓清晰，拖影较少','清晰度与动感均衡',
+  '运动模糊自然','画面柔和，拖影明显','拖影很明显','拖影很长，运动可能不连贯'
+];
 export function band(b){return !above(b,30)?0:!above(b,90)?1:above(150,b)?2:!above(b,210)?3:!above(b,300)?4:!above(b,360)?5:6}
 export const angle=n=>n>0&&n<0.01?'<0.01°':Number(n.toFixed(2))+'°';
 export function seconds(t){
@@ -48,7 +50,7 @@ export function seconds(t){
     if(p>0&&(p<=16||d===1)&&Math.abs(t-p/d)<=Number.EPSILON*t*4) return (d===1?p:p+'/'+d)+' s';
     if(d>120&&t*d>16) break;
   }
-  return '≈'+(t<1?'1/'+Number((1/t).toFixed(2)):Number(t.toPrecision(6)))+' s（'+(t<1e-6?t.toPrecision(4):t.toFixed(6))+' s）';
+  return '≈'+(t<1?'1/'+Number((1/t).toFixed(2)):Number(t.toPrecision(6)))+' s';
 }
 export function duration(mode,src,out,k){
   const valid=n=>Number.isFinite(n)&&n>=0;
@@ -60,15 +62,25 @@ export function clock(t){
   const ms=Math.round(t*1000),s= Math.floor(ms/1000);
   return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')+(ms%1000?'.'+String(ms%1000).padStart(3,'0').replace(/0+$/,''):'');
 }
-export const defaults={mode:'拍摄快门',fs:'30',fo:'30',t:'1/60',k:'10',b:'180',qfs:'30',qfo:'30',table:'角度表',dm:'output',sh:'0',sm:'10',ss:'0',oh:'0',om:'1',os:'0',dk:'10',theme:'dark'};
+export const defaults={mode:'拍摄快门',input:'target',fs:'30',fo:'30',t:'1/60',k:'10',b:'180',qfs:'30',qfo:'30',table:'角度表',dm:'output',sh:'0',sm:'10',ss:'0',oh:'0',om:'1',os:'0',dk:'10',theme:'dark'};
 export function restore(data={}){
   const s={...defaults};
   for(const key of Object.keys(s)){
     const v=data?.[key];
     if(typeof v!=='string') continue;
-    const lists={mode:['拍摄快门','成片快门','速查'],fs:Object.keys(rates),fo:Object.keys(rates),qfs:['30','60'],qfo:Object.keys(rates),table:['角度表','快门表'],dm:['output','source','speed'],theme:['dark']};
+    const lists={mode:['拍摄快门','速查'],input:['target','manual'],fs:Object.keys(rates),fo:Object.keys(rates),qfs:['30','60'],qfo:Object.keys(rates),table:['角度表','快门表'],dm:['output','source','speed'],theme:['dark']};
     const valid=lists[key]?lists[key].includes(v):key==='t'?exposure(v)!==null:['k','dk'].includes(key)?number(v,.01,10000)!==null:key==='b'?number(v,.01,360)!==null:number(v,0,Number.MAX_SAFE_INTEGER)!==null;
     if(valid)s[key]=v;
   }
+  // The old output tab treated the entered exposure as fixed.
+  if(data?.mode==='成片快门' && typeof data.t==='string' && exposure(data.t)) s.input='manual';
   return s;
+}
+
+export function calculate(s){
+  const k=Number(s.k), fo=rates[s.fo];
+  const t=s.input==='manual'?exposure(s.t):reverse(fo,k,Number(s.b));
+  const result=forward(rates[s.fs],fo,t,k);
+  const index=band(result.B);
+  return {...result,t,effect:descriptions[index],over:index===6};
 }
