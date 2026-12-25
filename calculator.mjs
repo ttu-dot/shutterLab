@@ -62,7 +62,7 @@ export function clock(t){
   const ms=Math.round(t*1000),s= Math.floor(ms/1000);
   return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')+(ms%1000?'.'+String(ms%1000).padStart(3,'0').replace(/0+$/,''):'');
 }
-export const defaults={input:'target',fs:'30',fo:'30',t:'1/60',k:'10',b:'180',dm:'output',sh:'0',sm:'10',ss:'0',oh:'0',om:'1',os:'0',dk:'10',theme:'dark'};
+export const defaults={input:'target',fs:'30',fo:'30',t:'1/60',k:'1',b:'180',dm:'output',sh:'0',sm:'10',ss:'0',oh:'0',om:'1',os:'0',dk:'10',theme:'dark'};
 export function restore(data={}){
   const s={...defaults};
   for(const key of Object.keys(s)){

@@ -1,8 +1,8 @@
 import {
   rates, shutters, speeds, targets, number, exposure,
   angle, seconds, restore, calculate
-} from './calculator.mjs?v=4';
-import './offline.js?v=4';
+} from './calculator.mjs?v=5';
+import './offline.js?v=5';
 
 const $ = selector => document.querySelector(selector);
 const key = 'shutter-lab.v1';

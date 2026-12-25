@@ -14,7 +14,14 @@ with sync_playwright() as pw:
  ctx=b.new_context(viewport={'width':393,'height':852});p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto(url);expect(p.locator('#offline')).to_have_text('离线可用')
  shutter=p.locator('#shutter strong')
- expect(shutter).to_have_text('1/6 s')
+ def expect_defaults():
+  expect(shutter).to_have_text('1/60 s')
+  expect(p.locator('#fs')).to_have_value('30')
+  expect(p.locator('#fo')).to_have_value('30')
+  expect(p.locator('[data-field="k"][data-value="1"]')).to_have_attribute('aria-pressed','true')
+  expect(p.locator('[data-field="b"][data-value="180"]')).to_have_attribute('aria-pressed','true')
+  expect(p.locator('.effect')).to_contain_text('成片 180°')
+ expect_defaults()
  def overflow(): assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
  def field(name,value):p.locator(f'[data-field="{name}"][data-value="{value}"]').click()
  def edit(name,value):
@@ -22,7 +29,14 @@ with sync_playwright() as pw:
   p.locator('#input').fill(value);p.locator('#apply').click()
  expect(p.locator('nav, table, [data-mode]')).to_have_count(0)
  assert p.locator('main').bounding_box()['height']==852
- field('k',1)
+ p.locator('#fs').select_option('60')
+ p.locator('#fo').select_option('24')
+ field('k',20)
+ field('b',90)
+ p.once('dialog',lambda dialog:dialog.accept())
+ p.locator('#reset').click()
+ expect_defaults()
+ print('PASS default settings on first load and reset',flush=True)
  guides=[
   (45,'极致定格','水花、爆破'),(90,'凝固运动','体育、动作戏'),
   (135,'清晰动感','运动、跟拍'),(180,'日常自然','人像、街拍'),
@@ -77,12 +91,12 @@ with sync_playwright() as pw:
  ctx2=b.new_context()
  ctx2.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error('disabled')}})")
  q=ctx2.new_page();q.goto(url)
- expect(q.locator('#shutter strong')).to_have_text('1/6 s')
+ expect(q.locator('#shutter strong')).to_have_text('1/60 s')
  expect(q.locator('#storage')).to_contain_text('无法保存')
  ctx3=b.new_context();fresh=ctx3.new_page()
  (repo/'icons/icon-192.png').unlink()
  fresh.goto(url);expect(fresh.locator('#offline')).to_contain_text('失败')
- expect(fresh.locator('#shutter strong')).to_have_text('1/6 s')
+ expect(fresh.locator('#shutter strong')).to_have_text('1/60 s')
  assert not errors,errors
  print('PASS storage-disabled calculation',flush=True)
  b.close()

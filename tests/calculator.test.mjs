@@ -60,7 +60,7 @@ test('旧成片页和速查设置恢复到同一个计算器',()=>{
  assert.equal(calculate({...s,input:'target'}).B,180);
 });
 test('非整数帧率下的简洁快门显示与边界',()=>{
- const r=calculate(restore({fs:'29.97',fo:'29.97',b:'270'}));
+ const r=calculate(restore({fs:'29.97',fo:'29.97',b:'270',k:'10'}));
  assert.equal(seconds(r.t),'≈1/4 s');
  assert.equal(angle(r.A),'2700°');
  for(const fo of Object.keys(rates)){
