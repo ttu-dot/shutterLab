@@ -1,8 +1,8 @@
 import {
   rates, shutters, speeds, targets, number, exposure,
   angle, seconds, restore, calculate
-} from './calculator.mjs?v=5';
-import './offline.js?v=5';
+} from './calculator.mjs?v=6';
+import './offline.js?v=6';
 
 const $ = selector => document.querySelector(selector);
 const key = 'shutter-lab.v1';
@@ -38,12 +38,11 @@ function presets(id, title, choices, unit){
   </section>`;
 }
 
-function render(){
+function resultMarkup(){
   const r = calculate(state), fixed = state.input==='manual';
   const speed = seconds(r.t).slice(0,-2);
   const size = value => value.length>9 ? 'small' : value.length>6 ? 'medium' : '';
-  $('#content').innerHTML = `
-    <section id="result" aria-label="计算结果">
+  return `
       <div class="values">
         <button data-edit="t" id="shutter" aria-label="${fixed?'已锁定，编辑':'编辑'}快门速度 ${esc(speed)} 秒">
           <span>快门速度 ${fixed?lock:pencil}</span>
@@ -54,7 +53,12 @@ function render(){
       <div class="effect ${r.over?'warn':''}" aria-live="polite">
         <b>成片 ${esc(angle(r.B))}</b><span><strong>${esc(r.intent)}</strong> · ${esc(r.scene)}</span>
       </div>
-    </section>
+    `;
+}
+
+function render(){
+  $('#content').innerHTML = `
+    <section id="result" aria-label="计算结果">${resultMarkup()}</section>
     <section class="panel frame">${rate('fs','拍摄帧率')}${rate('fo','成片帧率')}</section>
     ${presets('b','目标成片角度',targets,'°')}
     ${presets('k','播放倍率',speeds,'×')}`;
@@ -130,7 +134,10 @@ editor.querySelector('form').onsubmit=e=>{
 $('#content').addEventListener('change',e=>{
   const {id,value}=e.target;
   if(e.target.tagName!=='SELECT') return;
-  setValue(id,value,'#'+id);
+  // Keep the native picker mounted while the browser dismisses it.
+  state[id]=value;
+  save();
+  $('#result').innerHTML=resultMarkup();
 });
 document.addEventListener('click',e=>{
   const el=e.target.closest('button');

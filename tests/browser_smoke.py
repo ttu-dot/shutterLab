@@ -29,8 +29,15 @@ with sync_playwright() as pw:
   p.locator('#input').fill(value);p.locator('#apply').click()
  expect(p.locator('nav, table, [data-mode]')).to_have_count(0)
  assert p.locator('main').bounding_box()['height']==852
- p.locator('#fs').select_option('60')
- p.locator('#fo').select_option('24')
+ for control, value in [('fs','60'),('fo','24')]:
+  picker=p.locator('#'+control).element_handle()
+  picker.select_option(value)
+  assert picker.evaluate('el=>el===document.getElementById(el.id)')
+  expect(p.locator('#'+control)).to_have_value(value)
+  if control=='fs':
+   expect(p.locator('.values div strong')).to_have_text('360°')
+   expect(p.locator('.effect b')).to_have_text('成片 180°')
+ expect(shutter).to_have_text('1/48 s')
  field('k',20)
  field('b',90)
  p.once('dialog',lambda dialog:dialog.accept())
